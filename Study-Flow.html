@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study-Flow</title>
+<meta name="claude:search" content="Study-Flow is a personal study workspace with username sign-in. Manage courses, assignments on a Kanban board with subtasks, Markdown notes with backlinks, a materials library, spaced-repetition flashcards, a focus timer that logs sessions, and analytics with a heatmap and GPA calculator. Warm amber glass design.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i></div>
+
+<!-- SIGN IN -->
+<section class="auth" id="auth">
+ <form class="card authcard" id="authForm" novalidate>
+  <div class="authbrand"><div class="brand"><span class="mark" data-ic="book"></span>Study-Flow</div><button class="theme-toggle" type="button" data-theme-toggle></button></div>
+  <h1>Sign in</h1>
+  <p class="meta">Enter a username. A new username creates a workspace on this device.</p>
+  <label>Username<input id="lu" autocomplete="username" placeholder="e.g. aishwarya.k" maxlength="20" required></label>
+  <label>PIN <span class="meta">(optional, required only if the account has one)</span><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="4 to 8 digits" maxlength="8"></label>
+  <div class="err" id="lerr"></div>
+  <button class="btn" type="submit" style="height:42px">Continue</button>
+  <p class="fine">Usernames use 3 to 20 letters, numbers, dots, or underscores. Data is stored in this browser only. Anyone using this browser can open an account that has no PIN.</p>
+ </form>
+</section>
+
+<!-- APP -->
+<div class="app" id="app" hidden>
+ <header class="top">
+  <div class="brand"><span class="mark" data-ic="book"></span>Study-Flow</div>
+  <button class="search" id="openPal" aria-label="Quick search, Control K"><span data-ic="search"></span><span>Search courses, tasks, notes, materials</span><kbd>Ctrl K</kbd></button>
+  <button class="theme-toggle" type="button" data-theme-toggle></button>
+  <button class="me" data-go="settings" aria-label="Account and settings"><span class="av" id="avatar"></span><span><span id="meName"></span><small id="meUser"></small></span></button>
+ </header>
+
+ <nav class="rail" aria-label="Sections">
+  <button data-go="today"><span data-ic="over"></span><span class="lbl">Today</span></button>
+  <button data-go="courses"><span data-ic="courses"></span><span class="lbl">Courses</span></button>
+  <button data-go="tasks"><span data-ic="tasks"></span><span class="lbl">Assignments</span></button>
+  <button data-go="notes"><span data-ic="notes"></span><span class="lbl">Notes</span></button>
+  <button data-go="library"><span data-ic="lib"></span><span class="lbl">Library</span></button>
+  <button data-go="analytics"><span data-ic="stats"></span><span class="lbl">Analytics</span></button>
+  <button data-go="settings"><span data-ic="gear"></span><span class="lbl">Settings</span></button>
+ </nav>
+
+ <main>
+  <!-- TODAY -->
+  <section class="view" id="v-today" aria-label="Today">
+   <div class="hd"><div><h1 id="greet"></h1><p class="meta" id="todayDate"></p></div></div>
+   <div class="today">
+    <div class="card s3 stat" id="st1"></div>
+    <div class="card s3 stat" id="st2"></div>
+    <div class="card s3 stat" id="st3"></div>
+    <div class="card s3 stat" id="st4"></div>
+
+    <div class="card s7">
+     <h3>Focus session</h3>
+     <div class="focus">
+      <div class="ringwrap">
+       <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2b25c"/><stop offset="1" stop-color="#c8873a"/></linearGradient></defs>
+        <circle class="track" cx="100" cy="100" r="88"/>
+        <circle class="arc" id="arc" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92"/>
+       </svg>
+       <div class="ringtime num" id="ringTime">25:00</div>
+      </div>
+      <div class="ctrls">
+       <label class="meta">Working on
+        <select id="focusTask" class="sel" aria-label="Task to focus on"></select>
+       </label>
+       <div class="row" id="focusBtns"></div>
+       <p class="meta" id="focusNote"></p>
+       <div>
+        <div class="row space"><span class="meta">Weekly goal</span><span class="meta num" id="goalTxt"></span></div>
+        <div class="bar goalbar"><i id="goalBar" style="width:0"></i></div>
+       </div>
+      </div>
+     </div>
+    </div>
+
+    <div class="card s5">
+     <h3>Due in the next 7 days <button class="btn ghost sm" data-go="tasks">All tasks</button></h3>
+     <ul class="list" id="dueList"></ul>
+    </div>
+
+    <div class="card s12">
+     <h3>Recent sessions</h3>
+     <ul class="list" id="recent"></ul>
+    </div>
+   </div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="view" id="v-courses" aria-label="Courses">
+   <div class="hd"><div><h1>Courses</h1><p class="meta">Each course collects its tasks, notes, materials, and study time.</p></div></div>
+   <form class="card form" id="cForm" style="margin-bottom:16px">
+    <label class="meta grow" style="min-width:240px">Course name<input id="cName" placeholder="e.g. Machine Learning" maxlength="60" required></label>
+    <button class="btn" type="submit">Add course</button>
+   </form>
+   <div class="grid3" id="courseGrid"></div>
+  </section>
+
+  <!-- TASKS -->
+  <section class="view" id="v-tasks" aria-label="Assignments">
+   <div class="hd"><div><h1>Assignments</h1><p class="meta">Track work from start to finish. Open a task to manage its subtasks.</p></div></div>
+   <form class="card form" id="tForm" style="margin-bottom:16px;grid-template-columns:2fr 1.3fr 1fr 1fr auto">
+    <label class="meta">Title<input id="tTitle" placeholder="e.g. Lab 4 report" maxlength="120" required></label>
+    <label class="meta">Course<select id="tCourse"></select></label>
+    <label class="meta">Due<input id="tDue" type="date"></label>
+    <label class="meta">Priority<select id="tPri"><option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option></select></label>
+    <button class="btn" type="submit">Add task</button>
+   </form>
+   <div class="kan" id="kan"></div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="view" id="v-notes" aria-label="Notes">
+   <div class="hd"><div><h1>Notes</h1><p class="meta">Write in Markdown. Link with [[Title]]. Lines like "Term: meaning" become flashcards.</p></div></div>
+   <div class="nwrap">
+    <div class="card">
+     <div class="row"><input id="nq" placeholder="Filter notes" aria-label="Filter notes" style="flex:1"><button class="btn sm" data-act="nnew">New</button></div>
+     <div class="nlist" id="nlist"></div>
+    </div>
+    <div class="card" id="edWrap"></div>
+   </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="v-library" aria-label="Library">
+   <div class="hd"><div><h1>Library</h1><p class="meta">Keep links to slides, PDFs, videos, and references. Review flashcards with spaced repetition.</p></div></div>
+   <div class="lib">
+    <div>
+     <form class="card form" id="mForm" style="margin-bottom:16px">
+      <label class="meta">Title<input id="mTitle" maxlength="120" required></label>
+      <label class="meta">Course<select id="mCourse"></select></label>
+      <label class="meta">Type<select id="mKind"><option>PDF</option><option>Slides</option><option>Video</option><option>Reference</option></select></label>
+      <label class="meta">Link (optional)<input id="mUrl" type="url" placeholder="https://"></label>
+      <button class="btn" type="submit">Add material</button>
+     </form>
+     <div id="mats"></div>
+    </div>
+    <div class="card">
+     <h3>Flashcard review <span class="meta num" id="dueCount"></span></h3>
+     <div class="row" style="margin-bottom:12px"><select id="deckSel" style="flex:1" aria-label="Deck"></select></div>
+     <div class="deck" id="deck" role="button" tabindex="0" aria-label="Show answer"><div class="inner" id="deckInner"></div></div>
+     <div id="gradeRow" class="grades"></div>
+     <form class="card" id="cardForm" style="display:grid;gap:8px;margin-top:16px;padding:14px;background:var(--tile);box-shadow:none">
+      <label class="meta">Front<input id="cFront" maxlength="200" required></label>
+      <label class="meta">Back<input id="cBack" maxlength="400" required></label>
+      <label class="meta">Course<select id="cCourse"></select></label>
+      <button class="btn sm" type="submit" style="justify-self:start">Add card</button>
+     </form>
+    </div>
+   </div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section class="view" id="v-analytics" aria-label="Analytics">
+   <div class="hd"><div><h1>Analytics</h1><p class="meta">Your study rhythm, time by course, and a grade projection.</p></div></div>
+   <div class="an">
+    <div class="card s12"><h3>Activity, last 12 weeks</h3><div class="heat" id="heat"></div><div class="axis"><span>Older</span><span>Today</span></div></div>
+    <div class="card s7"><h3>Minutes per day, last 30 days</h3><div class="cols" id="cols"></div><div class="axis" id="colsAxis"></div></div>
+    <div class="card s5"><h3>Time by course</h3><div class="hb" id="hb"></div></div>
+    <div class="card s12"><h3>Grade projection <span class="meta" id="gpaOut"></span></h3><div class="grades" id="gradeRows"></div><p class="meta" style="margin-top:12px">Enter a grade out of 10 and credits for each course. The projection is the credit-weighted average.</p></div>
+   </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-settings" aria-label="Settings">
+   <div class="hd"><div><h1>Settings</h1><p class="meta">Profile, focus preferences, backup, and account.</p></div></div>
+   <div class="an">
+    <form class="card s6" id="setForm" style="display:grid;gap:12px;align-content:start">
+     <h3>Profile and focus</h3>
+     <label class="meta">Display name<input id="sName" maxlength="40" required></label>
+     <label class="meta">Weekly goal, minutes<input id="sGoal" type="number" min="30" max="3000" step="30" required></label>
+     <label class="meta">Focus length<select id="sFocus"><option value="15">15 minutes</option><option value="25">25 minutes</option><option value="50">50 minutes</option></select></label>
+     <button class="btn" type="submit" style="justify-self:start">Save changes</button>
+    </form>
+    <form class="card s6" id="pinForm" style="display:grid;gap:12px;align-content:start">
+     <h3>Security</h3>
+     <label class="meta">PIN, 4 to 8 digits<input id="sPin" type="password" inputmode="numeric" maxlength="8" placeholder="Leave blank to remove"></label>
+     <div class="row"><button class="btn" type="submit">Update PIN</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div>
+     <p class="fine">The PIN is checked on this device. Anyone with access to this browser profile can still clear it.</p>
+    </form>
+    <div class="card s12" style="display:grid;gap:12px">
+     <h3>Backup and restore</h3>
+     <p class="meta">Export everything as JSON to keep a copy, or paste a backup to restore it. Importing replaces the current workspace.</p>
+     <div class="row"><button class="btn ghost" type="button" data-act="export">Generate export</button><button class="btn ghost" type="button" data-act="importGo">Restore from text</button></div>
+     <textarea id="ioText" aria-label="Backup text" placeholder="Export output or backup text appears here" style="min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
+    </div>
+    <form class="card s12" id="delForm" style="display:grid;gap:12px;border-color:rgba(255,154,61,.3)">
+     <h3>Delete account</h3>
+     <p class="meta">This removes the username and all of its data from this browser. Type the username to confirm.</p>
+     <div class="row"><input id="delName" placeholder="Type your username" style="max-width:300px" aria-label="Type username to confirm"><button class="btn danger" type="submit">Delete account</button></div>
+    </form>
+   </div>
+  </section>
+ </main>
+</div>
+
+<div class="pill" id="pill" hidden>
+ <span class="meta" id="pillLbl">Focus</span>
+ <b class="num" id="pillTime">00:00</b>
+ <button id="pillPause" aria-label="Pause"></button>
+ <button id="pillStop" aria-label="Stop"></button>
+</div>
+
+<div class="pal" id="pal" hidden>
+ <div class="palbox card" role="dialog" aria-label="Quick search">
+  <input id="palIn" placeholder="Search courses, tasks, notes, materials" aria-label="Quick search">
+  <ul id="palList"></ul>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
