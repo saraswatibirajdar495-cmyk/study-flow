@@ -76,7 +76,8 @@ body[data-theme="light"] .pill{border-color:rgba(189,135,56,.3);box-shadow:0 14p
 .search{flex:1;max-width:440px;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px 0 14px;border-radius:999px;background:var(--tile);border:1px solid var(--line);color:var(--mute);text-align:left;font-size:13.5px}
 .search span:nth-child(2){flex:1}
 kbd{font-size:11px;padding:3px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--mute)}
-.me{margin-left:auto;display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border-radius:999px;background:var(--tile);border:1px solid var(--line);font-size:13px;font-weight:600}
+.account-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.me{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border-radius:999px;background:var(--tile);border:1px solid var(--line);font-size:13px;font-weight:600}
 .me small{display:block;font-weight:400;color:var(--mute);font-size:11px}
 .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--amber),var(--amber2));color:var(--btnink);font-weight:700;font-size:12px;flex:none}
 .rail{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:20;width:63px;padding:8px;border-radius:32px;background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:width .5s var(--ease);overflow:hidden}
